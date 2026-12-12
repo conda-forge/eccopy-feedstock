@@ -1,5 +1,5 @@
 context:
-  version: "1.1.0"
+  version: "1.2.0"
 
 package:
   name: eccopy
@@ -7,12 +7,15 @@ package:
 
 source:
   url: https://pypi.org/packages/source/e/eccopy/eccopy-${{ version }}.tar.gz
-  sha256: ab21ccee30d7789f8a6874f98cfcaeff8c15d73e76bd610b67e6c31db72ee67c
+  sha256: 712c00823b71465e39d3a482de75c45d6e54ee54a46905666c3e029fdc9b7ee4
 
 build:
   noarch: python
   script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   number: 0
+  python:
+    entry_points:
+      - eccopy = eccopy.cli:main
 
 requirements:
   host:
@@ -46,6 +49,9 @@ tests:
       - python -c "from eccopy.core.classification import _DISK_STREL_DIR, _DISK_DECOMP_DIR; import os; assert os.listdir(_DISK_STREL_DIR); assert os.listdir(_DISK_DECOMP_DIR)"
       # End-to-end smoke test through the 3-D classifier.
       - python -c "import numpy as np; from eccopy import eccopy3d; from eccopy.params import WindowSpec; z=np.linspace(0.5,9,8); d=12-0.9*z[:,None,None]+np.zeros((8,20,20)); d[:,8:14,8:14]+=28; r=eccopy3d.run(d,coords_z=z,coords_y=np.linspace(-10,10,20),coords_x=np.linspace(-10,10,20),window=WindowSpec((5,'km'))); assert np.isin(r.echo_type,[1,2,3,14,16,18,25,30,32,34,36,38]).any()"
+      # The eccopy command (new in 1.2.0); neither needs netCDF4 or xarray.
+      - eccopy --help
+      - eccopy presets
 
 about:
   homepage: https://github.com/iancornejo/EccoPy
@@ -61,7 +67,7 @@ about:
     NSF National Center for Atmospheric Research.
   license: BSD-3-Clause
   license_file: LICENSE
-  documentation: https://github.com/iancornejo/EccoPy#readme
+  documentation: https://iancornejo.github.io/EccoPy/
   repository: https://github.com/iancornejo/EccoPy
 
 extra:
